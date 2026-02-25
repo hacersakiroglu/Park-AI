@@ -9,11 +9,11 @@ export default function AuthScreen() {
   const router = useRouter();
   const [isLogin, setIsLogin] = useState(true);
   
-  // Dil yönetimi: Başlangıçta Languages.ts'deki default değeri alır
+
   const [lang, setLang] = useState<'tr' | 'en'>(defaultLanguage);
   const t = translations[lang];
 
-  // Yazı yazabilmen için gereken state'ler
+  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
