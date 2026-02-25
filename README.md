@@ -19,38 +19,30 @@ Güvenlik protokolleri gereği API anahtarları kaynak koddan kaldırılmıştı
 ---
 ## Uygulama İçi Görseller
 
-Aşağıda uygulamanın ekran görüntüleri ve proje içerisindeki dosya yolları yer almaktadır:
-
 #### 1. Açılış Ekranı (Splash Screen)
-* **Dizin:** `./assets/images/screenshots/splashscreen.png`
-![Splash Screen](./assets/images/screenshots/splashscreen.png)
+<img src="./assets/images/screenshots/splashscreen.png" width="300" alt="Splash Screen">
 
 ---
 
 #### 2. Hoş Geldin Ekranı (Welcome Screen)
-* **Dizin:** `./assets/images/screenshots/welcomescreen.png`
-![Welcome Screen](./assets/images/screenshots/welcomescreen.png)
+<img src="./assets/images/screenshots/welcomescreen.png" width="300" alt="Welcome Screen">
 
 ---
 
 #### 3. Giriş Ekranı (Login Screen)
-* **Dizin:** `./assets/images/screenshots/loginscreen.png`
-![Login Screen](./assets/images/screenshots/loginscreen.png)
+<img src="./assets/images/screenshots/loginscreen.png" width="300" alt="Login Screen">
 
 ---
 
 #### 4. Genel Durum Paneli (Dashboard)
-* **Dizin:** `./assets/images/screenshots/dashboard.png`
-![Dashboard](./assets/images/screenshots/dashboard.png)
+<img src="./assets/images/screenshots/dashboard.png" width="300" alt="Dashboard">
 
 ---
 
 #### 5. AI Analiz ve Kamera (Cameras)
-* **Dizin:** `./assets/images/screenshots/cameras.png`
-![Cameras](./assets/images/screenshots/cameras.png)
+<img src="./assets/images/screenshots/cameras.png" width="300" alt="Cameras">
 
 ---
 
 #### 6. Ayarlar ve Dil Seçimi (Settings)
-* **Dizin:** `./assets/images/screenshots/settings.png`
-![Settings](./assets/images/screenshots/settings.png)
+<img src="./assets/images/screenshots/settings.png" width="300" alt="Settings">
