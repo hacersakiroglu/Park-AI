@@ -16,7 +16,6 @@ export default function CamerasScreen() {
   const [loading, setLoading] = useState(false);
   const [detections, setDetections] = useState([]);
   
-  // Dil sabitlerini çekiyoruz
   const t = translations[defaultLanguage];
 
   const API_KEY = "REPLACE_WITH_YOUR_API_KEY"; 
