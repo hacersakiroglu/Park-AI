@@ -3,17 +3,16 @@ import { Activity, Bike, Camera, Car, Languages, ShieldCheck, Truck } from 'luci
 import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-// Dil verilerini saha analizine uygun genel terimlerle güncelledik
 const translations = {
   en: {
-    analysis: "AI Field Analysis",         // Trafik yerine Saha Analizi
-    totalScan: "Total Detections",        // Toplam Tespit
-    accuracy: "Precision Rate",           // Hassasiyet Oranı
-    recent: "Latest Activity",            // Son Aktiviteler
-    car: "Light Vehicle",                 // Binek yerine Hafif Araç
-    truck: "Heavy Equipment",             // Kamyon yerine Ağır Ekipman/Vasıta
-    bike: "Two-Wheeler",                  // Motosiklet yerine İki Tekerlekli
-    start: "Initialize Scanner",          // Taramayı Başlat
+    analysis: "AI Field Analysis",        
+    totalScan: "Total Detections",        
+    accuracy: "Precision Rate",          
+    recent: "Latest Activity",         
+    car: "Light Vehicle",                 
+    truck: "Heavy Equipment",            
+    bike: "Two-Wheeler",                  
+    start: "Initialize Scanner",        
     ago: "mins ago"
   },
   tr: {
