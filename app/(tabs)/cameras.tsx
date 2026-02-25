@@ -2,53 +2,50 @@ import axios from 'axios';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Camera, CheckCircle, Image as ImageIcon, Play, Upload, X } from 'lucide-react-native';
+import { Camera, CheckCircle, Image as ImageIcon, Languages, Play, Upload, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Dimensions, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { defaultLanguage, translations } from '../_constants/Languages';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const IMAGE_AREA_WIDTH = SCREEN_WIDTH - 50; 
-const IMAGE_AREA_HEIGHT = 250; 
+import { ActivityIndicator, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { translations } from '../_constants/Languages';
 
 export default function CamerasScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [detections, setDetections] = useState([]);
+  const [detections, setDetections] = useState<any[]>([]);
+  const [currentLang, setCurrentLang] = useState<'tr' | 'en'>('tr');
   
-  const t = translations[defaultLanguage];
+  const langData = (translations as any)[currentLang] || (translations as any)['en'];
 
-  const API_KEY = "REPLACE_WITH_YOUR_API_KEY"; 
-  const PROJECT_ID = "REPLACE_WITH_YOUR_PROJECT_ID";
-
-  const pickImage = async () => {
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+  const handlePickImage = async (mode: 'camera' | 'library') => {
+    const options: ImagePicker.ImagePickerOptions = {
       allowsEditing: true,
       aspect: [16, 9],
-      quality: 0.5,
-    });
+      quality: 0.7,
+    };
+    let result = mode === 'camera' 
+      ? await ImagePicker.launchCameraAsync(options) 
+      : await ImagePicker.launchImageLibraryAsync(options);
+
     if (!result.canceled) {
       setImage(result.assets[0].uri);
       setDetections([]);
     }
   };
 
-  const runYoloInference = async () => {
+  const runAnalysis = async () => {
     if (!image) return;
     setLoading(true);
     try {
-      const base64Image = await FileSystem.readAsStringAsync(image, { encoding: 'base64' });
+      const base64 = await FileSystem.readAsStringAsync(image, { encoding: 'base64' });
       const response = await axios({
         method: "POST",
-        url: `https://detect.roboflow.com/${MODEL_ID}`,
-        params: { api_key: API_KEY, confidence: 35 },
-        data: base64Image,
+        url: `https://detect.roboflow.com/vehicle-multiclass/2`,
+        params: { api_key: "YOUR_API_KEY", confidence: 35 },
+        data: base64,
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
       setDetections(response.data.predictions);
-    } catch (error) {
-      alert("Analiz hatası oluştu.");
+    } catch (e) {
+      alert(currentLang === 'tr' ? "Hata oluştu!" : "Error occurred!");
     } finally {
       setLoading(false);
     }
@@ -56,113 +53,142 @@ export default function CamerasScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>AI Analysis Input</Text>
-        <Text style={styles.subtitle}>Saha fotoğrafını yükleyin ve analizi başlatın.</Text>
+      {}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.brandTitle}>Vision Guard AI</Text>
+          <Text style={styles.brandSub}>{currentLang === 'tr' ? "Al Saha Analizi" : "AI Field Analysis"}</Text>
+        </View>
         
-        <View style={styles.uploadContainer}>
+        <TouchableOpacity 
+          style={styles.langBadge} 
+          onPress={() => setCurrentLang(currentLang === 'tr' ? 'en' : 'tr')}
+          activeOpacity={0.7}
+        >
+          <Languages color="#3B82F6" size={18} />
+          <Text style={styles.langBadgeText}>{currentLang.toUpperCase()}</Text>
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.mainPreviewCard}>
           {image ? (
-            <View style={styles.imagePreviewWrapper}>
-              <Image source={{ uri: image }} style={styles.imagePreview} />
-              
-              {/* --- BOUNDING BOXES --- */}
-              {detections.map((det: any, index: number) => {
-                const imgW = det.image_width || 640;
-                const imgH = det.image_height || 640;
-
-                const boxW = (det.width / imgW) * IMAGE_AREA_WIDTH;
-                const boxH = (det.height / imgH) * IMAGE_AREA_HEIGHT;
-                const boxL = ((det.x - det.width / 2) / imgW) * IMAGE_AREA_WIDTH;
-                const boxT = ((det.y - det.height / 2) / imgH) * IMAGE_AREA_HEIGHT;
-
-                return (
-                  <View key={index} style={[styles.yoloBox, { left: boxL, top: boxT, width: boxW, height: boxH }]}>
-                    <View style={styles.yoloLabel}>
-                      <Text style={styles.labelText}>{det.class} %{Math.round(det.confidence * 100)}</Text>
-                    </View>
-                  </View>
-                );
-              })}
-
-              <TouchableOpacity style={styles.removeBtn} onPress={() => {setImage(null); setDetections([]);}}>
-                <X color="white" size={20} />
+            <View style={styles.previewBox}>
+              <Image source={{ uri: image }} style={styles.previewImg} />
+              <TouchableOpacity style={styles.closeBtn} onPress={() => {setImage(null); setDetections([]);}}>
+                <X color="white" size={18} />
               </TouchableOpacity>
             </View>
           ) : (
-            <TouchableOpacity style={styles.uploadPlaceholder} onPress={pickImage}>
-              <ImageIcon color="#60A5FA" size={40} />
-              <Text style={styles.uploadText}>{t.pick || "Resim Seç"}</Text>
+            <TouchableOpacity style={styles.emptyPreview} onPress={() => handlePickImage('library')}>
+              <View style={styles.previewIconCircle}>
+                <ImageIcon color="#3B82F6" size={30} />
+              </View>
+              <Text style={styles.previewPlaceholder}>
+                {currentLang === 'tr' ? "Analiz için görsel yükleyin" : "Upload an image for analysis"}
+              </Text>
             </TouchableOpacity>
           )}
         </View>
 
-        {/* --- TESPİT RAPORU (TÜRKÇE) --- */}
-        {detections.length > 0 && (
-          <View style={styles.resultList}>
-            <Text style={styles.resultTitle}>YOLOv8 Tespit Raporu:</Text>
-            {detections.map((det: any, index: number) => (
-              <View key={index} style={styles.resultItem}>
-                <CheckCircle color="#10B981" size={16} />
-                <Text style={styles.resultText}>
-                   {det.class.toUpperCase()} tespit edildi! (Doğruluk: %{Math.round(det.confidence * 100)})
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
-
+        {/* --- LIVE & UPLOAD FILE KARTLARI --- */}
         <View style={styles.actionGrid}>
-          <TouchableOpacity style={styles.actionBtn} onPress={pickImage}>
-            <Upload color="white" size={20} />
-            <Text style={styles.actionBtnText}>Yükle</Text>
+          <TouchableOpacity style={styles.actionCard} onPress={() => handlePickImage('camera')}>
+            <View style={[styles.actionIconBg, {backgroundColor: 'rgba(59, 130, 246, 0.1)'}]}>
+              <Camera color="#3B82F6" size={24} />
+            </View>
+            <Text style={styles.actionTitle}>{currentLang === 'tr' ? "Kamera" : "Live"}</Text>
+            <Text style={styles.actionSubTitle}>{currentLang === 'tr' ? "Anlık Çekim" : "Camera"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionBtn}>
-            <Camera color="white" size={20} />
-            <Text style={styles.actionBtnText}>Canlı</Text>
+
+          <TouchableOpacity style={styles.actionCard} onPress={() => handlePickImage('library')}>
+            <View style={[styles.actionIconBg, {backgroundColor: 'rgba(16, 185, 129, 0.1)'}]}>
+              <Upload color="#10B981" size={24} />
+            </View>
+            <Text style={styles.actionTitle}>{currentLang === 'tr' ? "Galeri" : "Upload File"}</Text>
+            <Text style={styles.actionSubTitle}>{currentLang === 'tr' ? "Dosya Seç" : "Gallery"}</Text>
           </TouchableOpacity>
         </View>
 
-        {image && (
-          <TouchableOpacity style={styles.testBtn} onPress={runYoloInference} disabled={loading}>
-            <LinearGradient colors={['#10B981', '#059669']} style={styles.testBtnGradient}>
-              {loading ? (
-                <ActivityIndicator color="white" />
-              ) : (
+        {/* --- SON AKTİVİTELER --- */}
+        <View style={styles.section}>
+          <Text style={styles.sectionHeader}>{currentLang === 'tr' ? "Son Aktiviteler" : "Recent Activities"}</Text>
+          {detections.length > 0 ? (
+            detections.map((det, i) => (
+              <View key={i} style={styles.activityItem}>
+                <View style={styles.activityIcon}>
+                   <CheckCircle color="#10B981" size={18} />
+                </View>
+                <View>
+                  <Text style={styles.activityTitle}>{det.class.toUpperCase()}</Text>
+                  <Text style={styles.activitySub}>{currentLang === 'tr' ? 'Tespit Edildi' : 'Detected'} • %{Math.round(det.confidence * 100)}</Text>
+                </View>
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyList}>
+              <Text style={styles.emptyListText}>{currentLang === 'tr' ? "Henüz veri yok" : "No data yet"}</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={{height: 100}} />
+      </ScrollView>
+
+      {image && (
+        <View style={styles.footer}>
+          <TouchableOpacity style={styles.analyzeButton} onPress={runAnalysis} disabled={loading}>
+            <LinearGradient colors={['#3B82F6', '#2563EB']} style={styles.btnGradient}>
+              {loading ? <ActivityIndicator color="white" /> : (
                 <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
-                  <Play color="white" size={20} fill="white" />
-                  <Text style={styles.testBtnText}>{t.testModel || "MODELİ TEST ET"}</Text>
+                  <Play color="white" size={18} fill="white" />
+                  <Text style={styles.btnText}>{currentLang === 'tr' ? "ANALİZİ BAŞLAT" : "START ANALYSIS"}</Text>
                 </View>
               )}
             </LinearGradient>
           </TouchableOpacity>
-        )}
-      </ScrollView>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0F172A' },
-  content: { padding: 25 },
-  title: { fontSize: 28, fontWeight: 'bold', color: 'white', marginBottom: 10 },
-  subtitle: { fontSize: 14, color: '#94A3B8', marginBottom: 25 },
-  uploadContainer: { width: IMAGE_AREA_WIDTH, height: IMAGE_AREA_HEIGHT, backgroundColor: '#1E293B', borderRadius: 20, overflow: 'hidden', marginBottom: 20, position: 'relative', alignSelf: 'center' },
-  uploadPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  uploadText: { color: '#94A3B8', marginTop: 10 },
-  imagePreviewWrapper: { width: '100%', height: '100%', position: 'relative' },
-  imagePreview: { width: '100%', height: '100%', resizeMode: 'stretch' }, 
-  yoloBox: { position: 'absolute', borderWidth: 3, borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.2)', zIndex: 99 },
-  yoloLabel: { position: 'absolute', top: -22, left: -3, backgroundColor: '#10B981', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  labelText: { color: 'white', fontSize: 11, fontWeight: 'bold' },
-  removeBtn: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.5)', padding: 5, borderRadius: 15, zIndex: 100 },
-  resultList: { padding: 15, backgroundColor: 'rgba(16, 185, 129, 0.1)', borderRadius: 12, borderWidth: 1, borderColor: '#10B981', marginBottom: 20 },
-  resultTitle: { color: '#10B981', fontWeight: 'bold', marginBottom: 8, fontSize: 16 },
-  resultItem: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 5 },
-  resultText: { color: 'white', fontSize: 14 },
-  actionGrid: { flexDirection: 'row', gap: 15, marginBottom: 15 },
-  actionBtn: { flex: 1, height: 70, backgroundColor: '#1E293B', borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  actionBtnText: { color: 'white', fontSize: 12, marginTop: 5 },
-  testBtn: { width: '100%', borderRadius: 15, overflow: 'hidden', marginBottom: 20 },
-  testBtnGradient: { height: 55, alignItems: 'center', justifyContent: 'center' },
-  testBtnText: { color: 'white', fontWeight: 'bold' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 25, paddingTop: 20, paddingBottom: 15 },
+  brandTitle: { fontSize: 22, fontWeight: 'bold', color: 'white' },
+  brandSub: { fontSize: 12, color: '#64748B' },
+  
+
+  langBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E293B', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: '#334155', gap: 6 },
+  langBadgeText: { color: 'white', fontSize: 13, fontWeight: 'bold' },
+
+  scrollContent: { paddingHorizontal: 25 },
+  mainPreviewCard: { width: '100%', height: 200, backgroundColor: '#1E293B', borderRadius: 24, overflow: 'hidden', marginVertical: 15, borderWidth: 1, borderColor: '#334155' },
+  emptyPreview: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  previewIconCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(59, 130, 246, 0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  previewPlaceholder: { color: '#64748B', fontSize: 13 },
+  previewBox: { width: '100%', height: '100%' },
+  previewImg: { width: '100%', height: '100%', resizeMode: 'cover' },
+  closeBtn: { position: 'absolute', top: 15, right: 15, backgroundColor: 'rgba(0,0,0,0.6)', padding: 6, borderRadius: 10 },
+  
+  actionGrid: { flexDirection: 'row', gap: 15, marginBottom: 25 },
+  actionCard: { flex: 1, backgroundColor: '#1E293B', padding: 16, borderRadius: 24, borderWidth: 1, borderColor: '#334155' },
+  actionIconBg: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  actionTitle: { color: 'white', fontWeight: 'bold', fontSize: 15 },
+  actionSubTitle: { color: '#64748B', fontSize: 11, marginTop: 2 },
+
+  section: { marginTop: 5 },
+  sectionHeader: { color: 'white', fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
+  activityItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E293B', padding: 14, borderRadius: 20, marginBottom: 10, borderWidth: 1, borderColor: '#334155' },
+  activityIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(16, 185, 129, 0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 15 },
+  activityTitle: { color: 'white', fontWeight: '700', fontSize: 14 },
+  activitySub: { color: '#64748B', fontSize: 12 },
+  emptyList: { alignItems: 'center', padding: 20 },
+  emptyListText: { color: '#334155' },
+
+  footer: { position: 'absolute', bottom: 30, left: 25, right: 25 },
+  analyzeButton: { borderRadius: 18, overflow: 'hidden' },
+  btnGradient: { height: 58, alignItems: 'center', justifyContent: 'center' },
+  btnText: { color: 'white', fontWeight: 'bold', fontSize: 16 }
 });
