@@ -1,26 +1,19 @@
 # VisionGuard-AI 
 
-VisionGuard-AI, şantiye ve saha güvenliğini artırmak amacıyla geliştirilmiş, YOLOv8 tabanlı bir nesne tespit mobil uygulamasıdır. Bu proje, yapay zeka ve mobil teknolojileri birleştirerek iş güvenliği standartlarını dijitalleştirmeyi hedefler.
+VisionGuard-AI; trafik izleme, saha güvenliği ve kamusal alan denetimi gibi farklı alanlarda kullanılabilen, YOLOv8 tabanlı genel amaçlı bir nesne tespit mobil uygulamasıdır.
 
 ## Özellikler
-* **Gerçek Zamanlı Nesne Tespiti:** YOLOv8 (VisionGuard-AI/1) modeli ile yüksek doğrulukta analiz.
-* **Akıllı Bounding Box:** Tespit edilen nesnelerin görsel üzerinde dinamik ve oranlı olarak işaretlenmesi.
+* **Geniş Uygulama Alanı:** Trafik yönetimi (araç tespiti), şantiye güvenliği (ekipman takibi) ve şehir izleme sistemlerine uyumlu.
+* **Akıllı Bounding Box:** Tespit edilen nesnelerin görsel üzerinde dinamik ve hassas işaretlenmesi.
 * **Çoklu Dil Desteği:** Türkçe ve İngilizce dil seçenekleri.
-* **Modern UI/UX:** React Native (Expo) ve Tailwind CSS esintili şık karanlık tema tasarımı.
+* **Modern UI/UX:** React Native (Expo) ile optimize edilmiş kullanıcı arayüzü.
 
 ## Teknolojiler
-* **Frontend:** React Native, Expo, Lucide Icons
 * **AI Model:** YOLOv8 (Hosted on Roboflow)
-* **API & Backend:** Axios, Roboflow Inference API
-* **Language:** TypeScript
-
-## Kurulum ve Çalıştırma
-1. Depoyu klonlayın: `git clone https://github.com/hacersakiroglu/VisionGuard-AI.git`
-2. Bağımlılıkları yükleyin: `npm install`
-3. Uygulamayı başlatın: `npx expo start`
+* **Frontend:** React Native, Expo, Lucide Icons
+* **API:** Axios, Roboflow Inference API
 
 ## Güvenlik Notu
-Güvenlik nedeniyle API anahtarları kaynak koddan kaldırılmıştır. Uygulamanın tam fonksiyonel çalışması için geçerli bir Roboflow API Key'i çevre değişkeni olarak tanımlanmalıdır.
+Güvenlik protokolleri gereği API anahtarları kaynak koddan kaldırılmıştır.
 
 ---
-*Bu proje Ostim Teknik Üniversitesi Yazılım Mühendisliği staj görevi kapsamında geliştirilmiştir.*
