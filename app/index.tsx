@@ -3,11 +3,11 @@ import { useRouter } from 'expo-router';
 import { Bot, ChevronRight, Languages } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { translations } from './_constants/Languages'; // Dil dosyasını import ettik
+import { translations } from './_constants/Languages'; 
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const [lang, setLang] = useState<'tr' | 'en'>('tr'); // Varsayılan dil
+  const [lang, setLang] = useState<'tr' | 'en'>('tr'); 
   const t = translations[lang];
 
   return (
