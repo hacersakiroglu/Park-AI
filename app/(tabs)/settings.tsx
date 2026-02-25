@@ -6,7 +6,7 @@ export default function SettingsScreen() {
   const [isAiEnabled, setIsAiEnabled] = useState(true);
   const [notifications, setNotifications] = useState(false);
 
-  // Ayar Satırı Bileşeni
+  
   const SettingItem = ({ icon: Icon, title, value, onPress, isSwitch, switchValue, onSwitchChange }: any) => (
     <TouchableOpacity style={styles.item} onPress={onPress} disabled={isSwitch}>
       <View style={styles.itemLeft}>
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
           />
         </View>
 
-        {/* Tercihler */}
+        {}
         <Text style={styles.sectionTitle}>Preferences</Text>
         <View style={styles.section}>
           <SettingItem 
@@ -82,7 +82,7 @@ export default function SettingsScreen() {
           <SettingItem icon={Info} title="Model Version" value="v8.4.2 (Stable)" />
         </View>
 
-        {/* Çıkış Yap */}
+        {}
         <TouchableOpacity style={styles.logoutButton}>
           <LogOut size={20} color="#EF4444" />
           <Text style={styles.logoutText}>Sign Out</Text>
