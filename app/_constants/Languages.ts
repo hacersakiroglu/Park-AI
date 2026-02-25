@@ -24,7 +24,7 @@ export const translations = {
     change: "Change Photo",
     processing: "Analyzing with YOLOv8...",
     pick: "Tap to select from gallery",
-    testModel: "Run YOLO Test" // İngilizce buraya eklendi
+    testModel: "Run YOLO Test" 
   },
   tr: {
     welcomeTitle: "VISION GUARD AI",
