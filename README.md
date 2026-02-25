@@ -19,30 +19,23 @@ Güvenlik protokolleri gereği API anahtarları kaynak koddan kaldırılmıştı
 ---
 ## Uygulama İçi Görseller
 
-#### 1. Açılış Ekranı (Splash Screen)
+1. Açılış Ekranı (Splash Screen)
 <img src="./assets/images/screenshots/splashscreen.png" width="300" alt="Splash Screen">
 
----
-
-#### 2. Hoş Geldin Ekranı (Welcome Screen)
+2. Hoş Geldin Ekranı (Welcome Screen)
 <img src="./assets/images/screenshots/welcomescreen.png" width="300" alt="Welcome Screen">
 
----
+3. Kayıt Ekranı (Sign-up Screen)
+<img src="./assets/images/screenshots/signupscreen.png" width="300" alt="Sign-up Screen">
 
-#### 3. Giriş Ekranı (Login Screen)
+4. Giriş Ekranı (Login Screen)
 <img src="./assets/images/screenshots/loginscreen.png" width="300" alt="Login Screen">
 
----
-
-#### 4. Genel Durum Paneli (Dashboard)
+5. Genel Durum Paneli (Dashboard)
 <img src="./assets/images/screenshots/dashboard.png" width="300" alt="Dashboard">
 
----
-
-#### 5. AI Analiz ve Kamera (Cameras)
+6. AI Analiz ve Kamera (Cameras)
 <img src="./assets/images/screenshots/cameras.png" width="300" alt="Cameras">
 
----
-
-#### 6. Ayarlar ve Dil Seçimi (Settings)
+7. Ayarlar ve Dil Seçimi (Settings)
 <img src="./assets/images/screenshots/settings.png" width="300" alt="Settings">
