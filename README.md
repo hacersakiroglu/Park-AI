@@ -22,20 +22,17 @@ Güvenlik protokolleri gereği API anahtarları kaynak koddan kaldırılmıştı
 1. Açılış Ekranı (Splash Screen)
 <img src="./assets/images/screenshots/splashscreen.png" width="300" alt="Splash Screen">
 
-2. Hoş Geldin Ekranı (Welcome Screen)
+2. Giriş Ekranı (Login Screen)
 <img src="./assets/images/screenshots/welcomescreen.png" width="300" alt="Welcome Screen">
 
 3. Kayıt Ekranı (Sign-up Screen)
 <img src="./assets/images/screenshots/signupscreen.png" width="300" alt="Sign-up Screen">
 
-4. Giriş Ekranı (Login Screen)
-<img src="./assets/images/screenshots/loginscreen.png" width="300" alt="Login Screen">
-
-5. Genel Durum Paneli (Dashboard)
+4. Genel Durum Paneli (Dashboard)
 <img src="./assets/images/screenshots/dashboard.png" width="300" alt="Dashboard">
 
-6. AI Analiz ve Kamera (Cameras)
+5. AI Analiz ve Kamera (Cameras)
 <img src="./assets/images/screenshots/cameras.png" width="300" alt="Cameras">
 
-7. Ayarlar ve Dil Seçimi (Settings)
+6. Ayarlar ve Dil Seçimi (Settings)
 <img src="./assets/images/screenshots/settings.png" width="300" alt="Settings">
