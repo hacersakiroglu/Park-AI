@@ -1,3 +1,4 @@
+// app/_constants/Languages.ts
 export const translations = {
   en: {
     welcomeTitle: "VISION GUARD AI",
@@ -24,7 +25,18 @@ export const translations = {
     change: "Change Photo",
     processing: "Analyzing with YOLOv8...",
     pick: "Tap to select from gallery",
-    testModel: "Run YOLO Test" 
+    testModel: "Run YOLO Test",
+    // Settings
+    admin: "System Administrator",
+    role: "Security & Analysis Level 1",
+    sysConfig: "System Configuration",
+    aiEngine: "AI Analysis Engine",
+    roboflow: "Roboflow Project ID",
+    preferences: "Preferences",
+    alerts: "Detection Notifications",
+    model: "Model Version",
+    signOut: "Sign Out",
+    footer: "Vision Guard AI v1.0.0",
   },
   tr: {
     welcomeTitle: "VISION GUARD AI",
@@ -51,7 +63,18 @@ export const translations = {
     change: "Fotoğrafı Değiştir",
     processing: "YOLOv8 ile analiz ediliyor...",
     pick: "Galeriden seçmek için dokunun",
-    testModel: "YOLO Testini Başlat"
+    testModel: "YOLO Testini Başlat",
+    // Settings
+    admin: "Sistem Yöneticisi",
+    role: "Güvenlik & Analiz Seviye 1",
+    sysConfig: "Sistem Yapılandırması",
+    aiEngine: "AI Analiz Motoru",
+    roboflow: "Roboflow Proje ID",
+    preferences: "Tercihler",
+    alerts: "Tespit Bildirimleri",
+    model: "Model Versiyonu",
+    signOut: "Çıkış Yap",
+    footer: "Vision Guard AI v1.0.0",
   }
 };
 
