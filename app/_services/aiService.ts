@@ -1,5 +1,5 @@
-const API_KEY = "REPLACE_WITH_YOUR_API_KEY"; 
-const PROJECT_ID = "REPLACE_WITH_YOUR_PROJECT_ID";
+const API_KEY = "I0GGRNUmJNbeeJefTKe5"; 
+const PROJECT_ID = "vehicle-multiclass/2";
 
 const VERSION = "2";
 export const analyzeVehicle = async (base64Data: string) => {

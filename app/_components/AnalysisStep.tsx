@@ -4,7 +4,6 @@ import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, Touchabl
 import { translations } from '../_constants/Languages';
 import { saveDetection } from '../_services/storageService';
 
-// araç isimlerini Türkçeye çevirmek için bu sözlüğü ekliyoruz
 const classMap: { [key: string]: string } = {
   'Car': 'Otomobil',
   'Truck': 'Kamyon/Tır',
