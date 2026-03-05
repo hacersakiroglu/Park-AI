@@ -1,99 +1,257 @@
-// app/(tabs)/cameras.tsx
-import axios from 'axios';
-import * as FileSystem from 'expo-file-system/legacy';
-import * as ImagePicker from 'expo-image-picker';
+// app/(tabs)/cameras.tsx — Gerçek Kamera + Bounding Box
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Camera, CheckCircle, Image as ImageIcon, Play, Upload, X } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Activity, AlertCircle, Camera, CheckCircle, FlipHorizontal, RefreshCw, Wifi } from 'lucide-react-native';
+import React, { useRef, useState } from 'react';
+import {
+  ActivityIndicator, Animated, Dimensions, ScrollView,
+  StyleSheet, Text, TouchableOpacity, View
+} from 'react-native';
+import Svg, { Rect, Text as SvgText } from 'react-native-svg';
 import { useLanguage } from '../_hooks/useLanguage';
 
-export default function CamerasScreen() {
-  const { t, lang } = useLanguage();
-  const [image, setImage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [detections, setDetections] = useState<any[]>([]);
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const CAMERA_HEIGHT = SCREEN_WIDTH * 0.75;
 
-  const handlePickImage = async (mode: 'camera' | 'library') => {
-    const options: ImagePicker.ImagePickerOptions = { allowsEditing: true, aspect: [16, 9] as [number, number], quality: 0.7 };
-    const result = mode === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-    if (!result.canceled) { setImage(result.assets[0].uri); setDetections([]); }
+type Detection = {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  class: string;
+  conf: number;
+};
+
+export default function ParkingCameraScreen() {
+  const { t, lang } = useLanguage();
+  const [permission, requestPermission] = useCameraPermissions();
+  const [facing, setFacing] = useState<'back' | 'front'>('back');
+  const [detections, setDetections] = useState<Detection[]>([]);
+  const [scanning, setScanning] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState('—');
+  const cameraRef = useRef<CameraView>(null);
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const scanLineAnim = useRef(new Animated.Value(0)).current;
+
+  const dolu = detections.filter(d => d.class === 'dolu').length;
+  const bos = detections.filter(d => d.class === 'bos').length;
+  const total = detections.length;
+  const dolulukYuzde = total > 0 ? Math.round((dolu / total) * 100) : 0;
+  const dolulukRenk = dolulukYuzde >= 80 ? '#EF4444' : dolulukYuzde >= 50 ? '#F59E0B' : '#10B981';
+  const dolulukLabel = lang === 'tr'
+    ? dolulukYuzde >= 80 ? 'Kritik Dolu' : dolulukYuzde >= 50 ? 'Yarı Dolu' : 'Müsait'
+    : dolulukYuzde >= 80 ? 'Critical' : dolulukYuzde >= 50 ? 'Half Full' : 'Available';
+
+  const startScanAnimation = () => {
+    scanLineAnim.setValue(0);
+    Animated.timing(scanLineAnim, { toValue: 1, duration: 1500, useNativeDriver: false }).start();
   };
 
-  const runAnalysis = async () => {
-    if (!image) return;
-    setLoading(true);
+  const scanLineY = scanLineAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, CAMERA_HEIGHT],
+  });
+
+  const handleScan = async () => {
+    if (!cameraRef.current || scanning) return;
+    setScanning(true);
+    startScanAnimation();
+
     try {
-      const base64 = await FileSystem.readAsStringAsync(image, { encoding: 'base64' });
-      const response = await axios({
-        method: 'POST',
-        url: 'https://detect.roboflow.com/visionguard-ai/1',
-        params: { api_key: 'KENDI_API_KEYIN', confidence: 35 },
-        data: base64,
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      // Kameradan fotoğraf çek
+      const photo = await cameraRef.current.takePictureAsync({
+        base64: true,
+        quality: 0.7,
       });
-      setDetections(response.data.predictions);
+
+      if (!photo?.base64) return;
+
+      // Roboflow API'ye gönder
+      const response = await fetch('https://detect.roboflow.com/PROJE_ADIN/1?api_key=SENIN_API_KEY&confidence=40', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: photo.base64,
+      });
+
+      const data = await response.json();
+
+      // Koordinatları ekran boyutuna ölçekle
+      const scaleX = SCREEN_WIDTH / (data.image?.width || 1920);
+      const scaleY = CAMERA_HEIGHT / (data.image?.height || 1080);
+
+      const mapped: Detection[] = data.predictions.map((p: any, i: number) => ({
+        id: i + 1,
+        x: (p.x - p.width / 2) * scaleX,
+        y: (p.y - p.height / 2) * scaleY,
+        w: p.width * scaleX,
+        h: p.height * scaleY,
+        class: p.class,
+        conf: p.confidence,
+      }));
+
+      setDetections(mapped);
+      setLastUpdate('Az önce');
     } catch (e) {
-      console.error(e);
+      console.error('Tespit hatası:', e);
     } finally {
-      setLoading(false);
+      setScanning(false);
     }
   };
 
+  // İzin verilmemişse
+  if (!permission) return <View style={styles.container} />;
+
+  if (!permission.granted) {
+    return (
+      <View style={styles.permissionContainer}>
+        <Camera size={48} color="#60A5FA" />
+        <Text style={styles.permissionText}>
+          {lang === 'tr' ? 'Otopark tespiti için kamera izni gerekli' : 'Camera permission required for parking detection'}
+        </Text>
+        <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+          <Text style={styles.permissionButtonText}>
+            {lang === 'tr' ? 'İzin Ver' : 'Grant Permission'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.mainPreviewCard}>
-          {image ? (
-            <View style={styles.previewBox}>
-              <Image source={{ uri: image }} style={styles.previewImg} />
-              <TouchableOpacity style={styles.closeBtn} onPress={() => { setImage(null); setDetections([]); }}>
-                <X color="white" size={18} />
-              </TouchableOpacity>
+
+      {/* ── ÜST PANEL ─────────────────────────────── */}
+      <View style={styles.topPanel}>
+        <View style={styles.occupancyRow}>
+          <View style={styles.occupancyLeft}>
+            <View style={[styles.statusDot, { backgroundColor: dolulukRenk }]} />
+            <View>
+              <Text style={styles.occupancyLabel}>{lang === 'tr' ? 'Doluluk Durumu' : 'Occupancy Status'}</Text>
+              <Text style={[styles.occupancyStatus, { color: dolulukRenk }]}>{total > 0 ? dolulukLabel : (lang === 'tr' ? 'Tarama Bekleniyor' : 'Awaiting Scan')}</Text>
             </View>
-          ) : (
-            <TouchableOpacity style={styles.emptyPreview} onPress={() => handlePickImage('library')}>
-              <View style={styles.previewIconCircle}><ImageIcon color="#3B82F6" size={30} /></View>
-              <Text style={styles.previewPlaceholder}>{t.pick}</Text>
-            </TouchableOpacity>
-          )}
+          </View>
+          <View style={styles.occupancyRight}>
+            <Text style={[styles.occupancyPercent, { color: dolulukRenk }]}>{dolulukYuzde}%</Text>
+            <Text style={styles.occupancyDetail}>{dolu}/{total > 0 ? total : '—'} {lang === 'tr' ? 'dolu' : 'occupied'}</Text>
+          </View>
         </View>
 
-        <View style={styles.actionGrid}>
-          <TouchableOpacity style={styles.actionCard} onPress={() => handlePickImage('camera')}>
-            <View style={[styles.actionIconBg, { backgroundColor: 'rgba(59,130,246,0.1)' }]}><Camera color="#3B82F6" size={24} /></View>
-            <Text style={styles.actionTitle}>{lang === 'tr' ? 'Kamera' : 'Camera'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard} onPress={() => handlePickImage('library')}>
-            <View style={[styles.actionIconBg, { backgroundColor: 'rgba(16,185,129,0.1)' }]}><Upload color="#10B981" size={24} /></View>
-            <Text style={styles.actionTitle}>{lang === 'tr' ? 'Galeri' : 'Gallery'}</Text>
-          </TouchableOpacity>
+        <View style={styles.progressBg}>
+          <View style={[styles.progressFill, { width: `${dolulukYuzde}%` as any, backgroundColor: dolulukRenk }]} />
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionHeader}>{t.recent}</Text>
-          {detections.length === 0 && <Text style={styles.emptyText}>{t.placeholder}</Text>}
-          {detections.map((det, i) => (
-            <View key={i} style={styles.activityItem}>
-              <View style={styles.activityIcon}><CheckCircle color="#10B981" size={18} /></View>
-              <View>
-                <Text style={styles.activityTitle}>{det.class.toUpperCase()}</Text>
-                <Text style={styles.activitySub}>%{Math.round(det.confidence * 100)} {t.accuracy}</Text>
+        <View style={styles.statsRow}>
+          <View style={[styles.statChip, { borderColor: '#10B98140' }]}>
+            <CheckCircle size={13} color="#10B981" />
+            <Text style={[styles.statChipNum, { color: '#10B981' }]}>{bos}</Text>
+            <Text style={styles.statChipLabel}>{lang === 'tr' ? 'Boş' : 'Free'}</Text>
+          </View>
+          <View style={[styles.statChip, { borderColor: '#EF444440' }]}>
+            <AlertCircle size={13} color="#EF4444" />
+            <Text style={[styles.statChipNum, { color: '#EF4444' }]}>{dolu}</Text>
+            <Text style={styles.statChipLabel}>{lang === 'tr' ? 'Dolu' : 'Full'}</Text>
+          </View>
+          <View style={[styles.statChip, { borderColor: '#60A5FA40' }]}>
+            <Activity size={13} color="#60A5FA" />
+            <Text style={[styles.statChipNum, { color: '#60A5FA' }]}>{total || '—'}</Text>
+            <Text style={styles.statChipLabel}>{lang === 'tr' ? 'Toplam' : 'Total'}</Text>
+          </View>
+          <View style={[styles.statChip, { borderColor: '#94A3B840' }]}>
+            <Wifi size={13} color="#94A3B8" />
+            <Text style={[styles.statChipNum, { color: '#94A3B8' }]}>CANLI</Text>
+            <Text style={styles.statChipLabel}>{lang === 'tr' ? 'Mod' : 'Mode'}</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* ── KAMERA ────────────────────────────────── */}
+      <View style={styles.cameraContainer}>
+        <CameraView
+          ref={cameraRef}
+          style={styles.camera}
+          facing={facing}
+        />
+
+        {/* Bounding box'lar */}
+        {detections.length > 0 && (
+          <Svg width={SCREEN_WIDTH} height={CAMERA_HEIGHT} style={StyleSheet.absoluteFill} pointerEvents="none">
+            {detections.map(det => {
+              const color = det.class === 'dolu' ? '#EF4444' : '#10B981';
+              const bgColor = det.class === 'dolu' ? 'rgba(239,68,68,0.15)' : 'rgba(16,185,129,0.15)';
+              return (
+                <React.Fragment key={det.id}>
+                  <Rect x={det.x} y={det.y} width={det.w} height={det.h} fill={bgColor} />
+                  <Rect x={det.x} y={det.y} width={det.w} height={det.h} fill="none" stroke={color} strokeWidth="2" rx="4" />
+                  <Rect x={det.x} y={det.y - 22} width={det.w} height={20} fill={color} rx="3" />
+                  <SvgText x={det.x + det.w / 2} y={det.y - 7} fill="white" fontSize="11" fontWeight="bold" textAnchor="middle">
+                    {det.class === 'dolu' ? (lang === 'tr' ? 'DOLU' : 'OCCUPIED') : (lang === 'tr' ? 'BOŞ' : 'FREE')} {Math.round(det.conf * 100)}%
+                  </SvgText>
+                </React.Fragment>
+              );
+            })}
+          </Svg>
+        )}
+
+        {/* Tarama çizgisi */}
+        {scanning && (
+          <Animated.View style={[styles.scanLine, { top: scanLineY }]} pointerEvents="none" />
+        )}
+
+        {/* CANLI badge */}
+        <View style={styles.liveBadge}>
+          <View style={styles.liveDot} />
+          <Text style={styles.liveText}>● CANLI</Text>
+        </View>
+
+        {/* Kamera çevir butonu */}
+        <TouchableOpacity style={styles.flipButton} onPress={() => setFacing(f => f === 'back' ? 'front' : 'back')}>
+          <FlipHorizontal size={20} color="white" />
+        </TouchableOpacity>
+
+        {/* Son güncelleme */}
+        <View style={styles.updateBadge}>
+          <RefreshCw size={10} color="#94A3B8" />
+          <Text style={styles.updateText}>{lastUpdate}</Text>
+        </View>
+      </View>
+
+      {/* ── ALT PANEL ─────────────────────────────── */}
+      <View style={styles.bottomPanel}>
+        {detections.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.detailScroll}>
+            {detections.map(det => (
+              <View key={det.id} style={[styles.detailCard, {
+                borderColor: det.class === 'dolu' ? '#EF444440' : '#10B98140',
+                backgroundColor: det.class === 'dolu' ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.08)',
+              }]}>
+                <Text style={[styles.detailSlot, { color: det.class === 'dolu' ? '#EF4444' : '#10B981' }]}>
+                  #{det.id} {det.class === 'dolu' ? (lang === 'tr' ? 'Dolu' : 'Full') : (lang === 'tr' ? 'Boş' : 'Free')}
+                </Text>
+                <Text style={styles.detailConf}>%{Math.round(det.conf * 100)}</Text>
               </View>
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+            ))}
+          </ScrollView>
+        )}
 
-      <View style={styles.footer}>
-        <TouchableOpacity style={[styles.analyzeButton, (!image || loading) && { opacity: 0.5 }]} onPress={runAnalysis} disabled={loading || !image}>
-          <LinearGradient colors={['#3B82F6', '#2563EB']} style={styles.btnGradient}>
-            {loading ? <ActivityIndicator color="white" /> : (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Play color="white" size={18} fill="white" />
-                <Text style={styles.btnText}>{t.start}</Text>
-              </View>
-            )}
+        <TouchableOpacity
+          style={[styles.scanButton, scanning && { opacity: 0.6 }]}
+          onPress={handleScan}
+          disabled={scanning}
+        >
+          <LinearGradient
+            colors={scanning ? ['#334155', '#1E293B'] : ['#2563EB', '#1D4ED8']}
+            start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+            style={styles.scanGradient}
+          >
+            {scanning
+              ? <ActivityIndicator color="white" />
+              : <Camera size={20} color="white" />}
+            <Text style={styles.scanText}>
+              {scanning
+                ? (lang === 'tr' ? 'Analiz Ediliyor...' : 'Analyzing...')
+                : (lang === 'tr' ? 'Otoparkı Tara' : 'Scan Parking')}
+            </Text>
           </LinearGradient>
         </TouchableOpacity>
       </View>
@@ -102,28 +260,41 @@ export default function CamerasScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  scrollContent: { padding: 20, paddingBottom: 100 },
-  mainPreviewCard: { width: '100%', height: 220, backgroundColor: '#1E293B', borderRadius: 24, overflow: 'hidden', marginBottom: 15, borderWidth: 1, borderColor: '#334155' },
-  previewBox: { width: '100%', height: '100%' },
-  previewImg: { width: '100%', height: '100%', resizeMode: 'cover' },
-  emptyPreview: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  previewIconCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(59,130,246,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  previewPlaceholder: { color: '#64748B', fontSize: 13 },
-  closeBtn: { position: 'absolute', top: 15, right: 15, backgroundColor: 'rgba(0,0,0,0.5)', padding: 5, borderRadius: 10 },
-  actionGrid: { flexDirection: 'row', gap: 15, marginBottom: 20 },
-  actionCard: { flex: 1, backgroundColor: '#1E293B', padding: 20, borderRadius: 24, borderWidth: 1, borderColor: '#334155' },
-  actionIconBg: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  actionTitle: { color: 'white', fontWeight: 'bold', fontSize: 15 },
-  section: { marginTop: 10 },
-  sectionHeader: { color: 'white', fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
-  emptyText: { color: '#64748B', fontSize: 13, textAlign: 'center', paddingVertical: 20 },
-  activityItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E293B', padding: 16, borderRadius: 20, marginBottom: 10, borderWidth: 1, borderColor: '#334155' },
-  activityIcon: { marginRight: 15 },
-  activityTitle: { color: 'white', fontWeight: 'bold', fontSize: 14 },
-  activitySub: { color: '#64748B', fontSize: 12 },
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, paddingTop: 10, backgroundColor: '#0F172A' },
-  analyzeButton: { borderRadius: 18, overflow: 'hidden' },
-  btnGradient: { height: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
+  container: { flex: 1, backgroundColor: '#0A0F1E' },
+  permissionContainer: { flex: 1, backgroundColor: '#0A0F1E', alignItems: 'center', justifyContent: 'center', padding: 30, gap: 20 },
+  permissionText: { color: '#94A3B8', fontSize: 16, textAlign: 'center', lineHeight: 24 },
+  permissionButton: { backgroundColor: '#2563EB', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14 },
+  permissionButtonText: { color: 'white', fontWeight: '700', fontSize: 16 },
+  topPanel: { backgroundColor: '#0F172A', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#1E293B' },
+  occupancyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  occupancyLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  statusDot: { width: 10, height: 10, borderRadius: 5 },
+  occupancyLabel: { fontSize: 11, color: '#64748B' },
+  occupancyStatus: { fontSize: 15, fontWeight: '700' },
+  occupancyRight: { alignItems: 'flex-end' },
+  occupancyPercent: { fontSize: 28, fontWeight: '900' },
+  occupancyDetail: { fontSize: 12, color: '#64748B' },
+  progressBg: { height: 6, backgroundColor: '#1E293B', borderRadius: 3, marginBottom: 10, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 3 },
+  statsRow: { flexDirection: 'row', gap: 8 },
+  statChip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#1E293B', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 6, borderWidth: 1 },
+  statChipNum: { fontSize: 12, fontWeight: '700' },
+  statChipLabel: { fontSize: 10, color: '#64748B' },
+  cameraContainer: { flex: 1, position: 'relative' },
+  camera: { flex: 1 },
+  scanLine: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: '#60A5FA', opacity: 0.8, shadowColor: '#60A5FA', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 1, shadowRadius: 8 },
+  liveBadge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
+  liveText: { color: '#EF4444', fontSize: 11, fontWeight: '700' },
+  flipButton: { position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(0,0,0,0.6)', padding: 8, borderRadius: 12 },
+  updateBadge: { position: 'absolute', bottom: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  updateText: { color: '#94A3B8', fontSize: 10 },
+  bottomPanel: { backgroundColor: '#0F172A', paddingTop: 10, paddingHorizontal: 16, paddingBottom: 12, borderTopWidth: 1, borderTopColor: '#1E293B', gap: 10 },
+  detailScroll: { marginBottom: 2 },
+  detailCard: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, marginRight: 8, borderWidth: 1, alignItems: 'center' },
+  detailSlot: { fontSize: 12, fontWeight: '700' },
+  detailConf: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  scanButton: { borderRadius: 14, overflow: 'hidden' },
+  scanGradient: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  scanText: { color: 'white', fontSize: 16, fontWeight: '700' },
 });

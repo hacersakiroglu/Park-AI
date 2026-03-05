@@ -10,16 +10,13 @@ export default function RootLayout() {
   useEffect(() => {
     const checkLang = async () => {
       try {
-        await AsyncStorage.removeItem('appLanguage'); // TEST: her açılışta sıfırla
         const lang = await AsyncStorage.getItem('appLanguage');
-        console.log('LANG VALUE:', lang);
         if (!lang) {
           router.replace('/language-select');
         } else {
           router.replace('/splash');
         }
       } catch (e) {
-        console.log('ASYNCSTORAGE ERROR:', e);
         router.replace('/language-select');
       }
     };
@@ -37,3 +34,4 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
