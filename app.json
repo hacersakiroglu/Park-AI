@@ -1,20 +1,15 @@
 {
   "expo": {
-    "name": "Lotify",
-    "slug": "lotify",
+    "name": "Vision Guard AI",
+    "slug": "vision-guard-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "lotify",
+    "scheme": "visionguardai",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.hacersakiroglu.lotify",
-      "infoPlist": {
-        "NSCameraUsageDescription": "Otopark tespiti için kamera gerekli",
-        "NSPhotoLibraryUsageDescription": "Galeriden fotoğraf seçmek için gerekli"
-      }
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -38,19 +33,13 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0A0F1E",
+          "backgroundColor": "#ffffff",
           "dark": {
-            "backgroundColor": "#0A0F1E"
+            "backgroundColor": "#000000"
           }
         }
       ],
-      "expo-localization",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Otopark tespiti için kamera gerekli"
-        }
-      ]
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
