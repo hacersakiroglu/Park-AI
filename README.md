@@ -80,7 +80,7 @@ app/
 ├── (tabs)/               # Sekme navigasyonu
 │   ├── _layout.tsx       # Sekme tanımları + rol kontrolü
 │   ├── index.tsx         # Dashboard
-│   ├── cameras.tsx       # Kameralar (sadece security)
+│   ├── cameras.tsx       # Kameralar (sadece security için oluşturuldu)
 │   ├── map.tsx           # Harita
 │   ├── analytics.tsx     # Analiz
 │   └── settings.tsx      # Ayarlar
@@ -112,16 +112,9 @@ npm install
 # Uygulamayı başlat
 npx expo start
 ```
-
-### Ortam Değişkenleri
-
-`GoogleService-Info.plist` dosyasını Firebase Console'dan indirip projeye ekle.
-
-> ⚠️ Bu dosyayı kesinlikle GitHub'a yükleme!
-
 ---
 
-## 📱 Ekranlar
+## Ekranlar
 
 | Ekran | Açıklama |
 |-------|----------|
