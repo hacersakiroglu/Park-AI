@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Vision Guard AI",
-    "slug": "vision-guard-ai",
+    "name": "ParkAI",
+    "slug": "parkai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "visionguardai",
+    "scheme": "parkai",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {

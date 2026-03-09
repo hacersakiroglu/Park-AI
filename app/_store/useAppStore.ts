@@ -1,51 +1,61 @@
+// app/_store/useAppStore.ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
-type AppState = {
-  lang: 'tr' | 'en';
-  setLang: (lang: 'tr' | 'en') => void;
+type Role = 'customer' | 'security';
+type Lang = 'tr' | 'en';
+
+interface AppStore {
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+
   userName: string;
   setUserName: (name: string) => void;
+
   isDark: boolean;
   toggleTheme: () => void;
+
   totalSlots: number;
   occupiedSlots: number;
-  setOccupancy: (occupied: number, total: number) => void;
-  loadFromStorage: () => Promise<void>;
-};
+  setOccupancy: (total: number, occupied: number) => void;
 
-export const useAppStore = create<AppState>((set, get) => ({
+  // Kullanıcı rolü — 'customer' | 'security'
+  userRole: Role;
+  setUserRole: (role: Role) => void;
+
+  loadFromStorage: () => void;
+}
+
+export const useAppStore = create<AppStore>((set) => ({
   lang: 'tr',
   setLang: async (lang) => {
     await AsyncStorage.setItem('appLanguage', lang);
     set({ lang });
   },
+
   userName: '',
-  setUserName: async (name) => {
-    await AsyncStorage.setItem('userName', name);
-    set({ userName: name });
-  },
+  setUserName: (userName) => set({ userName }),
+
   isDark: true,
-  toggleTheme: async () => {
-    const next = !get().isDark;
-    await AsyncStorage.setItem('isDark', String(next));
-    set({ isDark: next });
-  },
+  toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
+
   totalSlots: 60,
   occupiedSlots: 29,
-  setOccupancy: (occupied, total) => {
-    set({ occupiedSlots: occupied, totalSlots: total });
+  setOccupancy: (totalSlots, occupiedSlots) => set({ totalSlots, occupiedSlots }),
+
+  // Varsayılan: müşteri — güvenlik girişinde 'security' yapılır
+  userRole: 'customer',
+  setUserRole: async (role) => {
+    await AsyncStorage.setItem('userRole', role);
+    set({ userRole: role });
   },
+
   loadFromStorage: async () => {
-    const [lang, userName, isDark] = await Promise.all([
-      AsyncStorage.getItem('appLanguage'),
-      AsyncStorage.getItem('userName'),
-      AsyncStorage.getItem('isDark'),
-    ]);
+    const lang = await AsyncStorage.getItem('appLanguage');
+    const role = await AsyncStorage.getItem('userRole');
     set({
-      lang: (lang as 'tr' | 'en') || 'tr',
-      userName: userName || '',
-      isDark: isDark === null ? true : isDark === 'true',
+      lang: (lang as Lang) || 'tr',
+      userRole: (role as Role) || 'customer',
     });
   },
 }));

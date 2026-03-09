@@ -11,6 +11,5 @@ const firebaseConfig = {
   appId: "1:631978232114:ios:740bb152f11b486a3b6f2b"
 };
 
-// Uygulama zaten varsa yeniden oluşturma
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-export const auth = getAuth(app);
+export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+export const auth = getAuth(app); 
