@@ -1,194 +1,195 @@
-```markdown
 # ParkAI — Akıllı Otopark Doluluk Takip Sistemi
 
-> Prototip otopark doluluk analizi — Roboflow inference pipeline + React Native + Firebase
+Otopark görüntülerini bilgisayarlı görü ile analiz edip hangi park yerlerinin dolu, hangilerinin boş olduğunu mobil uygulamada gösteren bir proje. Hedef, AVM ya da hastane gibi büyük otoparklara girmeden önce hangi bloğun boş olduğunu görebilmek.
 
-![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-green)
-![React Native](https://img.shields.io/badge/React%20Native-0.74-blue)
-![Expo](https://img.shields.io/badge/Expo-SDK%2051-black)
-![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-orange)
-![Roboflow](https://img.shields.io/badge/Inference-Roboflow%20v1-purple)
+![Expo](https://img.shields.io/badge/Expo-SDK%2054-000020?logo=expo)
+![React Native](https://img.shields.io/badge/React%20Native-0.81-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black)
+![Roboflow](https://img.shields.io/badge/Roboflow-YOLO-6706CE)
 
 ---
 
-## Proje Hakkında
+## Ekran Görüntüleri
 
-ParkAI, otopark görüntülerinden alınan kareleri Roboflow'da eğitilip dağıtıma alınmış model üzerinden analiz ederek dolu/boş durumunu ve doluluk oranını mobil arayüzde göstermeyi amaçlayan bir prototiptir. Mevcut sürüm tek kare tarama (`cameras.tsx`) ve demo verilerle çalışır; canlı kamera akışı ve otomatik veri senkronizasyonu planlanmaktadır.
+<p align="center">
+  <img src="assets/images/screenshots/splashscreen.png" width="170" alt="Açılış" />
+  <img src="assets/images/screenshots/welcomescreen.png" width="170" alt="Karşılama" />
+  <img src="assets/images/screenshots/loginscreen.png" width="170" alt="Giriş" />
+  <img src="assets/images/screenshots/signupscreen.png" width="170" alt="Kayıt" />
+</p>
+<p align="center">
+  <img src="assets/images/screenshots/dashboard.png" width="170" alt="Dashboard" />
+  <img src="assets/images/screenshots/cameras.png" width="170" alt="Kameralar" />
+  <img src="assets/images/screenshots/settings.png" width="170" alt="Ayarlar" />
+</p>
 
-### Problem
-- Otopark arayanlar doluluk bilgisine sahip olmadan geliyor
-- Boşuna zaman ve yakıt harcanıyor
-- Mevcut sistemler pahalı donanım gerektiriyor
+---
 
-### Çözüm
-- Roboflow'da eğitilmiş model ve kamera karesi üzerinden yazılım tabanlı tespit
-- Düşük maliyetli prototip altyapı (ek veri ve iyileştirmeyle saha testine aday)
-- Rol bazlı mobil görünüm ve doluluk özeti
+## Problem
+
+Büyük otoparklarda sürücüler doluluk bilgisine sahip olmadan içeri giriyor ve boş yer ararken zaman ve yakıt kaybediyor. Sensör tabanlı çözümler her park yeri için donanım gerektirdiği için pahalı. ParkAI ise tek bir kamera görüntüsünden çok sayıda park yerini tespit etmeyi hedefliyor.
+
+## Şu Anki Durum
+
+Proje aktif geliştirme aşamasında. Neyin çalıştığı ve neyin planlandığı aşağıda açıkça belirtilmiştir.
+
+| Bileşen | Durum |
+|---|---|
+| Mobil uygulama (giriş/kayıt, dashboard, harita, analiz, ayarlar) | Çalışıyor |
+| Firebase Authentication + Firestore üzerinde kullanıcı rolleri | Çalışıyor |
+| Çok dilli arayüz (TR / EN) | Çalışıyor |
+| Roboflow modeli ile fotoğraftan araç tespiti ve bounding box çizimi | Çalışıyor |
+| Dashboard / harita / analiz ekranlarındaki otopark verileri | **Demo verisi** (simülasyon) |
+| Kameradan sürekli görüntü akışı ve gerçek zamanlı doluluk | Planlanıyor |
+| Doluluk verisinin Firestore'a yazılıp uygulamada canlı gösterilmesi | Planlanıyor |
+
+Şu an tespit, kullanıcının çektiği ya da seçtiği fotoğraf üzerinde çalışıyor. Henüz bir canlı kameraya bağlı değil. Dashboard'daki "demo modu", gerçek zamanlı akışın nasıl görüneceğini simüle ediyor.
+
+---
+
+## Özellikler
+
+- **Park alanı tespiti:** Fotoğraf Roboflow'da eğitilmiş modele gönderilir, dönen kutular görüntü üzerine çizilir ve sonuç sesli olarak okunur.
+- **Dashboard:** Otopark seçimi, doluluk göstergesi, blok bazlı (A/B/C) boş-dolu durumu ve demo modu.
+- **Harita:** Otoparkların SVG harita üzerinde doluluk yüzdesiyle gösterimi.
+- **Analiz:** Doluluk grafikleri ve istatistikler (çizgi ve çubuk grafik).
+- **Rol tabanlı erişim:** `customer` rolü dashboard, harita, analiz ve ayarları görür. `security` rolü ek olarak Kameralar sekmesini görür.
+- **Kimlik doğrulama:** Firebase ile e-posta/şifre girişi ve kayıt.
+- **Çok dil desteği:** Türkçe ve İngilizce.
 
 ---
 
 ## Mimari
 
-```text
-Aktif Prototip:
-expo-camera / kare → Roboflow Inference API → Bounding box & doluluk özeti (cameras.tsx)
+**Bugün:**
 
-Planlanan Hat:
-Canlı Kamera Akışı (planlanan) → Roboflow / Model → Firestore Otomatik Yazım (planlanan) → React Native App
-
+```mermaid
+flowchart LR
+    A[Fotoğraf<br/>kamera / galeri] --> B[Mobil uygulama<br/>React Native]
+    B -->|HTTP| C[Roboflow<br/>YOLO modeli]
+    C -->|tespit kutuları| B
+    B <-->|giriş, kullanıcı rolü| D[(Firebase<br/>Auth + Firestore)]
 ```
 
-### Kullanıcı Rolleri
+**Hedef (gerçek zamanlı):**
 
-| Rol | Yetkiler |
-| --- | --- |
-| `customer` | Dashboard, Harita, Analiz, Ayarlar |
-| `security` | Müşteri yetkileri + Kameralar sekmesi (`users/{uid}` → `role: "security"`) |
+```mermaid
+flowchart LR
+    K[IP / RTSP kamera] --> E[Uç cihaz veya sunucu<br/>kare al, her ~5-10 sn]
+    E --> M[YOLO modeli<br/>Roboflow inference]
+    M --> Z[Park yeri bölgeleri<br/>blok bazında say]
+    Z --> F[(Firestore)]
+    F -->|onSnapshot| U[Mobil uygulama<br/>canlı güncelleme]
+```
+
+Hedef mimaride Roboflow çağrısı mobil uygulamadan çıkıp kamera tarafındaki cihaza taşınır. Böylece API anahtarı uygulama paketinde bulunmaz ve mobil uygulama yalnızca Firestore'u dinler.
 
 ---
 
-## Teknoloji Stack
+## Yapay Zeka Modeli
 
-### Frontend
+### Veri seti ve eğitim
+1. Gerçek bir otoparkta yaklaşık 4-5 saatlik video kaydı alındı.
+2. OpenCV ile her 30 karede bir görüntü çıkarıldı.
+3. Görüntüler Roboflow'a yüklenip etiketlendi (`not empty` = dolu park yeri).
+4. Model Roboflow üzerinde YOLO (Fast) mimarisiyle eğitildi.
 
-* **React Native 0.74** + **Expo SDK 51**
-* **Expo Router** — Dosya tabanlı navigasyon
-* **Zustand** — Global state yönetimi
-* **react-native-svg** — Harita ve grafikler
-* **expo-camera** — Kamera erişimi
-* **lucide-react-native** — İkon seti
+<!-- İstersen buraya ekle: Veri seti: ... görüntü (eğitim/doğrulama/test: .../.../...) -->
 
-### Backend
+### Sonuçlar (v1)
 
-* **Firebase Authentication** — Kullanıcı yönetimi
-* **Firebase Firestore** — Rol ve kullanıcı verisi *(otomatik doluluk akışı planlanan)*
-* **Firebase Storage** — Görüntü depolama *(planlanan)*
+| Metrik | Değer |
+|---|---|
+| mAP@50 | %52.0 |
+| Precision | %69.0 |
+| Recall | %57.6 |
 
-### Yapay Zeka
-
-* **Roboflow** — Model eğitimi, metrik takibi ve inference pipeline
-* **OpenCV** — Video frame çıkarma
-* **Model ailesi:** Roboflow v1 *(eğitim notlarında YOLOv11 Fast olarak geçiyor; dokümantasyonda tekilleştirilecek)*
+Bu ilk sürüm. Kayıt tek bir otoparktan ve sınırlı koşullardan (tek açı, belirli ışık) geldiği için model henüz farklı ortamlara genellenmiyor. Daha fazla ve çeşitli veri ile iyileştirilmesi planlanıyor.
 
 ---
 
-## Klasör Yapısı
+## Kullanılan Teknolojiler
 
-```text
-app/
-├── _components/          # Yeniden kullanılabilir bileşenler
-│   ├── LineChart.tsx
-│   └── BarChart.tsx
-├── _constants/           # Sabit değerler
-│   └── Languages.ts      # TR/EN çeviriler
-├── _hooks/               # Özel hooklar
-│   └── useLanguage.ts
-├── _services/            # Dış servisler
-│   └── firebase.ts
-├── _store/               # Global state (Zustand)
-│   └── useAppStore.ts
-├── (tabs)/               # Sekme navigasyonu
-│   ├── _layout.tsx       # Sekme tanımları + rol kontrolü
-│   ├── index.tsx         # Dashboard
-│   ├── cameras.tsx       # Kameralar (sadece security için)
-│   ├── map.tsx           # Harita
-│   ├── analytics.tsx     # Analiz
-│   └── settings.tsx      # Ayarlar
-├── _layout.tsx           # Root layout
-├── index.tsx             # Giriş → splash yönlendirme
-├── splash.tsx            # Açılış ekranı
-└── auth.tsx              # Giriş / Kayıt
-
-```
+| Katman | Teknoloji |
+|---|---|
+| Mobil | React Native 0.81, Expo SDK 54, Expo Router, TypeScript |
+| State | Zustand, AsyncStorage |
+| Arayüz | react-native-svg (harita ve grafikler), lucide-react-native, expo-linear-gradient |
+| Backend | Firebase Authentication, Cloud Firestore |
+| Yapay zeka | Roboflow (YOLO), OpenCV (kare çıkarma) |
+| Diğer | expo-camera, expo-image-picker, expo-speech, expo-localization |
 
 ---
 
 ## Kurulum
 
 ### Gereksinimler
-
-* Node.js 18+
-* Expo CLI
-* iOS/Android cihaz veya simülatör
+- Node.js 18+
+- iOS/Android cihaz (Expo Go) veya simülatör
+- Bir Firebase projesi (Authentication ve Firestore açık)
+- Bir Roboflow hesabı ve eğitilmiş model
 
 ### Adımlar
 
 ```bash
-# Repoyu klonla
-git clone [https://github.com/KULLANICI_ADIN/parkai.git](https://github.com/KULLANICI_ADIN/parkai.git)
-cd parkai
-
-# Bağımlılıkları yükle
+git clone https://github.com/hacersakiroglu/Park-AI.git
+cd Park-AI
 npm install
-
-# Ortam değişkenlerini ayarla (.env.example üzerinden EXPO_PUBLIC_... değerlerini gir)
-# Uygulamayı başlat
-npx expo start
-
 ```
 
+1. `.env.example` dosyasını `.env` olarak kopyala ve kendi değerlerini gir:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. `app/_services/firebase.ts` içindeki Firebase yapılandırmasını kendi projenin bilgileriyle değiştir.
+
+3. Uygulamayı başlat:
+
+   ```bash
+   npx expo start
+   ```
+
+> **Güvenlik notu:** `.env` dosyası repoya eklenmez. `EXPO_PUBLIC_` ile başlayan değişkenler uygulama paketine gömülür, bu yüzden bu yöntem demo/geliştirme içindir. Üretimde Roboflow çağrısı bir sunucu tarafına (ör. Cloud Function) taşınmalıdır.
+
 ---
 
-## Ekranlar
+## Proje Yapısı
 
-| Ekran | Açıklama |
-| --- | --- |
-| Splash | Logo, animasyon, dil seçimi |
-| Auth | Firebase ile giriş/kayıt ve Firestore rol okuma |
-| Dashboard | 5 otopark, doluluk gauge, demo modu |
-| Harita | SVG Ankara haritası, 5 otopark pini |
-| Analiz | Grafikler, istatistikler, dönem seçici |
-| Kameralar | Roboflow pipeline ile tek kare tarama, bounding box (`security` only) |
-| Ayarlar | Profil, şifre değiştirme, çıkış |
-
----
-
-## Model ve Pipeline (Roboflow v1)
-
-### Eğitim Süreci
-
-1. Otopark videosu kaydedildi
-2. OpenCV ile her 30 frame'de 1 görüntü çıkarıldı
-3. Roboflow'a yüklendi ve etiketlendi (`not empty`)
-4. Roboflow'da eğitildi ve API hattına bağlandı *(notlarda YOLOv11 Fast ifadesi yer alıyor)*
-
-### Mevcut Sonuçlar
-
-| Metrik | Değer |
-| --- | --- |
-| mAP@50 | 52.0% |
-| Precision | 69.0% |
-| Recall | 57.6% |
-
-> Roboflow'dan alınan prototip metrikleridir. Canlı kamera bağlantısı ve ek veriyle iyileştirme planlanmaktadır.
+```
+app/
+├── (tabs)/               # Sekmeler: dashboard, harita, analiz, kameralar, ayarlar
+├── _components/          # Grafikler, adım bileşenleri, ortak arayüz parçaları
+├── _constants/           # Dil çevirileri (TR/EN), tema
+├── _hooks/               # useLanguage, tema hook'ları
+├── _services/            # firebase, aiService, speechService, storageService
+├── _store/               # Zustand global state (kullanıcı rolü, dil)
+├── auth.tsx              # Giriş / kayıt
+├── splash.tsx            # Açılış ekranı
+└── language-select.tsx   # Dil seçimi
+assets/images/screenshots/ # README görselleri
+```
 
 ---
 
 ## Yol Haritası
 
-* [x] Firebase Authentication
-* [x] Firestore rol tabanlı erişim
-* [x] Dashboard demo modu
-* [x] SVG Harita (5 Ankara otoparkı)
-* [x] Roboflow v1 model eğitimi ve `cameras.tsx` pipeline bağlantısı
-* [ ] API anahtarlarının env yapısına taşınması ve anahtar rotasyonu *(planlanan)*
-* [ ] Canlı / gerçek zamanlı kamera akışı entegrasyonu *(planlanan)*
-* [ ] Firestore gerçek zamanlı doluluk akışı *(planlanan)*
-* [ ] Bildirim sistemi (`expo-notifications`) *(planlanan)*
-* [ ] Google Maps entegrasyonu *(planlanan)*
-* [ ] Model doğruluk iyileştirmesi *(planlanan)*
-* [ ] EAS Build (App Store / Play Store) *(planlanan)*
+- [x] Firebase Authentication ve rol tabanlı erişim
+- [x] Dashboard, harita ve analiz ekranları (demo verisiyle)
+- [x] Roboflow modeli ile fotoğraftan tespit (v1)
+- [x] TR / EN dil desteği
+- [ ] Kameradan kare alıp modele gönderen ve sonucu Firestore'a yazan servis (video kaydıyla "sahte kamera" testi dahil)
+- [ ] Park yeri bölgelerinin (polygon) tanımlanması ve blok bazında boş/dolu sayımı
+- [ ] Uygulamanın Firestore'u `onSnapshot` ile dinleyip canlı güncellenmesi
+- [ ] Roboflow çağrısının sunucu tarafına taşınması
+- [ ] Firestore güvenlik kuralları (rol alanının kullanıcı tarafından değiştirilememesi)
+- [ ] Daha çeşitli veri ile model iyileştirmesi
+- [ ] Bildirim sistemi ve EAS Build ile yayın
 
 ---
 
 ## Geliştirici
 
-**Hacer Sakiroglu**
-
-Yazılım Mühendisliği
-
-2026
-
-```
-
-```
+**Hacer Sakiroglu** — Yazılım Mühendisliği, 2026
