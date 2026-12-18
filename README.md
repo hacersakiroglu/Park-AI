@@ -12,17 +12,19 @@ Otopark görüntülerini bilgisayarlı görü ile analiz edip hangi park yerleri
 
 ## Ekran Görüntüleri
 
+<!--
+Yeni ekran görüntülerini assets/images/screenshots/ klasörüne koyduktan sonra
+bu yorumu kaldırıp aşağıdaki bloğu aç:
+
 <p align="center">
-  <img src="assets/images/screenshots/splashscreen.png" width="170" alt="Açılış" />
-  <img src="assets/images/screenshots/welcomescreen.png" width="170" alt="Karşılama" />
-  <img src="assets/images/screenshots/loginscreen.png" width="170" alt="Giriş" />
-  <img src="assets/images/screenshots/signupscreen.png" width="170" alt="Kayıt" />
+  <img src="assets/images/screenshots/dashboard.png" width="200" alt="Dashboard" />
+  <img src="assets/images/screenshots/map.png" width="200" alt="Harita" />
+  <img src="assets/images/screenshots/analytics.png" width="200" alt="Analiz" />
+  <img src="assets/images/screenshots/detection.png" width="200" alt="Park alanı tespiti" />
 </p>
-<p align="center">
-  <img src="assets/images/screenshots/dashboard.png" width="170" alt="Dashboard" />
-  <img src="assets/images/screenshots/cameras.png" width="170" alt="Kameralar" />
-  <img src="assets/images/screenshots/settings.png" width="170" alt="Ayarlar" />
-</p>
+-->
+
+_Ekran görüntüleri yakında eklenecek._
 
 ---
 
