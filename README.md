@@ -12,21 +12,13 @@ Otopark görüntülerini bilgisayarlı görü ile analiz edip hangi park yerleri
 
 ## Ekran Görüntüleri
 
-<!--
-Yeni ekran görüntülerini assets/images/screenshots/ klasörüne koyduktan sonra
-bu yorumu kaldırıp aşağıdaki bloğu aç:
+| Açılış ve Dil Seçimi | Dashboard | Bölge Durumu ve Aktivite | Harita |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/images/screenshots/splash.png" width="180" alt="Açılış ve dil seçimi ekranı" /> | <img src="assets/images/screenshots/dashboard.png" width="180" alt="Dashboard ekranı" /> | <img src="assets/images/screenshots/dashboard-zones.png" width="180" alt="Bölge durumu ve son aktiviteler" /> | <img src="assets/images/screenshots/map.png" width="180" alt="Harita ekranı" /> |
 
-<p align="center">
-  <img src="assets/images/screenshots/dashboard.png" width="200" alt="Dashboard" />
-  <img src="assets/images/screenshots/map.png" width="200" alt="Harita" />
-  <img src="assets/images/screenshots/analytics.png" width="200" alt="Analiz" />
-  <img src="assets/images/screenshots/detection.png" width="200" alt="Park alanı tespiti" />
-</p>
--->
-
-_Ekran görüntüleri yakında eklenecek._
-
----
+| Analiz (Grafik) | Analiz (Bölge ve Zirve) | Kameralar (İzin) | Ayarlar |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/images/screenshots/analytics.png" width="180" alt="Analiz grafik ekranı" /> | <img src="assets/images/screenshots/analytics-zones.png" width="180" alt="Bölge karşılaştırması ve zirve saatler" /> | <img src="assets/images/screenshots/camera-permission.png" width="180" alt="Kamera izni ekranı" /> | <img src="assets/images/screenshots/settings.png" width="180" alt="Ayarlar ekranı" /> |
 
 ## Problem
 
