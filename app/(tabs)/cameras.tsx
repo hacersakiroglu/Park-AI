@@ -62,9 +62,9 @@ export default function ParkingCameraScreen() {
       }
 
       // --- ROBOFLOW AYARLARI ---
-      const projectID = "park-s8eey"; // Buraya proje adını yaz (örn: otopark-tespiti)
-      const version = "1";    // Buraya versiyon numarasını yaz
-      const apiKey = "Biq2rHSf7ETHvduAlhfx";    // Buraya Private API Key yaz
+      const projectID = "park-s8eey"; 
+      const version = "1";    
+      const apiKey = process.env.EXPO_PUBLIC_PARK_API_KEY;  
       
       const url = `https://detect.roboflow.com/${projectID}/${version}?api_key=${apiKey}&confidence=80`;
 
